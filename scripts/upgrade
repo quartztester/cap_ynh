@@ -7,8 +7,6 @@
 source _common.sh
 source /usr/share/yunohost/helpers
 
-ynh_abort_if_errors
-
 #=================================================
 # LOAD SETTINGS
 #=================================================
@@ -104,5 +102,9 @@ fi
 if ! ynh_hide_warnings yunohost service status "${app}-redis" >/dev/null 2>&1; then
     yunohost service add "${app}-redis" --description="Private redis instance for cap ($app)"
 fi
+
+#=================================================
+# END OF SCRIPT
+#=================================================
 
 ynh_script_progression "Upgrade complete."

@@ -57,6 +57,10 @@ ram.runtime = "384M"
         sha256 = "01d792b195efa27f26a4c5b531a1c42dd0ee18450accda6101663ac0830ef91d"
         in_subdir = 1
 
+        autoupdate.strategy = "latest_github_tag"
+        autoupdate.upstream = "https://github.com/tiagozip/cap"
+        autoupdate.version_regex = '^standalone@(.*)$'
+
         [resources.sources.bun]
         # Pinned bun runtime (upstream Dockerfile uses oven/bun 1.4; plain Bun/Elysia JS, no compile step) — update URLs + sha256 + manifest version together.
         format = "zip"
@@ -66,6 +70,13 @@ ram.runtime = "384M"
         amd64.sha256 = "3e730528d89775f03f87f05c06787c4df4099d0a37f3f252e7b829cb23816e18"
         arm64.url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.3/bun-linux-aarch64.zip"
         arm64.sha256 = "efa9813da5ed72423bf847f916e8d2c47c0d776add972354026a75e10da9aa21"
+
+        autoupdate.strategy = "latest_github_release"
+        autoupdate.upstream = "https://github.com/oven-sh/bun"
+
+        [resources.sources.bun.autoupdate.asset]
+        amd64 = "^bun-linux-x64\\.zip$"
+        arm64 = "^bun-linux-aarch64\\.zip$"
 
     [resources.system_user]
 

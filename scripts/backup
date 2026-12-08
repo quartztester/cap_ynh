@@ -4,6 +4,7 @@
 # IMPORT GENERIC HELPERS
 #=================================================
 
+# Keep this path for calling _common.sh inside the execution's context of backup and restore scripts
 source ../settings/scripts/_common.sh
 source /usr/share/yunohost/helpers
 
@@ -40,5 +41,9 @@ if redis-cli -h 127.0.0.1 -p "$port_redis" -a "$redis_password" --no-auth-warnin
 else
     ynh_print_warn "Could not reach the private redis for BGSAVE (not running?); backing up the last on-disk snapshot."
 fi
+
+#=================================================
+# END OF SCRIPT
+#=================================================
 
 ynh_print_info "Backup of $app prepared"

@@ -7,8 +7,6 @@
 source _common.sh
 source /usr/share/yunohost/helpers
 
-ynh_abort_if_errors
-
 #=================================================
 # CHECK INSTALL PATH
 #=================================================
@@ -62,7 +60,7 @@ ynh_setup_source --source_id=bun --dest_dir="$install_dir/bin"
 chmod 755 "$install_dir/bin/bun"
 
 #=================================================
-# INSTALL JS DEPENDENCIES (offline, from bun.lock)
+# INSTALL JS DEPENDENCIES OFFLINE FROM BUN LOCK
 #=================================================
 
 ynh_script_progression "Installing JS dependencies with bun (elysia, maxmind, capjs-core)..."
@@ -80,7 +78,7 @@ ynh_app_setting_set --key=bun_version --value="1.4.3"
 chown -R "$app:$app" "$install_dir"
 
 #=================================================
-# PRIVATE REDIS INSTANCE (config + systemd unit)
+# PRIVATE REDIS INSTANCE CONFIG AND SYSTEMD UNIT
 #=================================================
 
 ynh_script_progression "Configuring cap's private redis instance..."
@@ -130,8 +128,12 @@ ynh_config_add_systemd
 # INTEGRATE SERVICE IN YUNOHOST
 #=================================================
 
-yunohost service add "$app" --description="cap proof-of-work captcha server"
-yunohost service add "${app}-redis" --description="Private redis instance for cap ($app)"
+if ! ynh_hide_warnings yunohost service status "$app" >/dev/null 2>&1; then
+    yunohost service add "$app" --description="cap proof-of-work captcha server"
+fi
+if ! ynh_hide_warnings yunohost service status "${app}-redis" >/dev/null 2>&1; then
+    yunohost service add "${app}-redis" --description="Private redis instance for cap ($app)"
+fi
 
 #=================================================
 # START THE APP
@@ -175,11 +177,6 @@ ynh_config_add_nginx
 
 ynh_app_setting_set --key=skip_orphan_backup_alert --value=1
 
-ynh_print_info "Installation finished.
-  Dashboard: https://$domain/ (log in with the admin key you chose; the
-  key-management API underneath is additionally gated by the YunoHost
-  portal, granted to admins).
-  To read the admin key again later:
-      yunohost app setting $app admin_key
-  Create site keys in the dashboard, then embed the widget pinned to
-  @cap.js/widget@$widget_version on your sites (see the package README)."
+ynh_print_info "Installation finished. Dashboard: https://$domain/ (log in with the admin key you chose; the key-management API underneath is additionally gated by the YunoHost portal, granted to admins)."
+ynh_print_info "To read the admin key again later: yunohost app setting $app admin_key"
+ynh_print_info "Create site keys in the dashboard, then embed the widget pinned to @cap.js/widget@$widget_version on your sites (see the package README)."

@@ -6,3 +6,10 @@ test_format = 1.0
     # cap serves the widget from the site root; sub-path installs are
     # refused by the install script itself.
     exclude = ["install.subdir"]
+
+    # admin_key is a required install question with no default.
+    args.admin_key = "ci-admin-key-0123456789"
+
+    [default.test_upgrade_from]
+        [default.test_upgrade_from."81801e4"]
+        name = "3.1.13~ynh1"

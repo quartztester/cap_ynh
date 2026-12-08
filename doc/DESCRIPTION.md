@@ -6,7 +6,7 @@ data is collected or stored.
 
 **Shipped version:** 3.1.13
 
-## Features
+### Features
 
 - Proof-of-work challenges (SHA-3 based), no third-party scripts or cookies
 - Widget + server API for your own sites (`/<siteKey>/challenge`,
@@ -14,7 +14,7 @@ data is collected or stored.
 - Admin dashboard for key management, gated by the YunoHost portal
 - Private per-app Redis instance (loopback only, never exposed)
 
-## YunoHost integration
+### YunoHost integration
 
 - Admin surface (`/server/*`, `/auth/*`, `/public/*`) is gated by the YunoHost
   portal (`admins` group). The captcha endpoints stay public so anonymous
@@ -24,13 +24,12 @@ data is collected or stored.
 - No LDAP/SSO user provisioning: the dashboard authenticates with the
   instance admin key.
 
-## Links
+### Links
 
 - Upstream: <https://github.com/tiagozip/cap>
 - Upstream docs: <https://trycap.dev>
 - YunoHost package: <https://github.com/quartztester/cap_ynh>
 
-## Debugging
+### Debugging
 
 - Logs: `journalctl -u cap -f`
-- This package: `https://github.com/quartztester/cap_ynh`
