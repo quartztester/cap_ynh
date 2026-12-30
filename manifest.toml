@@ -98,5 +98,8 @@ ram.runtime = "512M"
         main.default = 3853
         redis.default = 3854
 
+    [resources.nodejs]
+        version = "26"
+
     [resources.apt]
         packages = ["redis-server", "unzip"]
