@@ -29,19 +29,14 @@ ynh_systemctl --service="$app" --action=stop
 
 ynh_script_progression "Updating cap configuration for the new domain..."
 
-# NB: the env file carries no domain-dependent values (loopback binds +
-# secrets only), so no re-render is needed on a domain move.
-
 #=================================================
 # UPDATE NGINX CONF
 #=================================================
 
 ynh_config_change_url_nginx
 
-# The `admin` permission URL is a domain-pinned regex rendered at install
-# time; change_url does not rewrite it, so re-pin it to the new domain.
 ynh_permission_url --permission=admin \
-    --url="re:^${new_domain}\/(?:server(?:\/.*)?|auth(?:\/.*)?|public(?:\/.*)?)$"
+    --url="re:^${new_domain}\/(?:server(?:\/.*)?|auth(?:\/.*)?|public(?:\/.*)?|swagger(?:\/.*)?)$"
 
 #=================================================
 # RESTART SERVICE
