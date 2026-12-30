@@ -72,7 +72,7 @@ ynh_exec_as_app mkdir -p "$install_dir/node_modules/capjs-core"
 cp -a "$install_dir/.core/package.json" "$install_dir/node_modules/capjs-core/package.json"
 cp -a "$install_dir/.core/src" "$install_dir/node_modules/capjs-core/src"
 
-ynh_exec_as_app env HOME="$install_dir" \
+ynh_exec_and_print_stderr_only_if_error ynh_exec_as_app env HOME="$install_dir" \
     bash -c "cd '$install_dir' && '$install_dir/bin/bun' run build" \
     || ynh_die "capd dashboard build failed"
 

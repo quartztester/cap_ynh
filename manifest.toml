@@ -7,7 +7,7 @@ name = "cap"
 description.en = "Privacy-first self-hosted captcha: proof-of-work, no puzzles, no tracking"
 description.fr = "Captcha auto-hébergé respectueux de la vie privée : preuve de travail, sans énigme ni pistage"
 
-version = "4.2.0~ynh1"
+version = "4.3.0~ynh1"
 
 maintainers = ["quartztester"]
 
@@ -49,8 +49,8 @@ ram.runtime = "512M"
 [resources]
     [resources.sources]
         [resources.sources.main]
-        url = "https://github.com/tiagozip/cap/archive/refs/tags/capd@4.2.0.tar.gz"
-        sha256 = "89ad87f7479b7643ec00e2022ed5eaf3730ca0b3d12ef775cc6fefc87003fc2a"
+        url = "https://github.com/tiagozip/cap/archive/refs/tags/capd@4.3.0.tar.gz"
+        sha256 = "042ebd6826bcf679a1fca9ba9b725476946e09ea53905080ad8331b4c2b3c9c1"
         in_subdir = 1
 
         autoupdate.strategy = "latest_github_tag"
