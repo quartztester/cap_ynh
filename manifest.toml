@@ -7,7 +7,7 @@ name = "cap"
 description.en = "Privacy-first self-hosted captcha: proof-of-work, no puzzles, no tracking"
 description.fr = "Captcha auto-hébergé respectueux de la vie privée : preuve de travail, sans énigme ni pistage"
 
-version = "3.1.13~ynh3"
+version = "4.3.0~ynh1"
 
 maintainers = ["quartztester"]
 
@@ -15,61 +15,56 @@ maintainers = ["quartztester"]
 license = "Apache-2.0"
 website = "https://trycap.dev"
 demo = "https://trycap.dev/guide/demo"
-admindoc = "https://trycap.dev/guide/standalone/installation"
+admindoc = "https://trycap.dev/guide/capd/"
 code = "https://github.com/tiagozip/cap"
 
 [integration]
 yunohost = ">= 12.0"
 helpers_version = "2.1"
-# The bun runtime binary is pinned per-architecture (amd64/arm64).
 architectures = ["amd64", "arm64"]
 multi_instance = true
 ldap = "not_relevant"
-# Admin surface is portal-gated via ssowat regex permissions (see [resources.permissions]); captcha endpoints stay public, hence sso = true.
-sso = true
-disk = "1G"
-ram.build = "512M"
-ram.runtime = "384M"
+sso = false
+disk = "2G"
+ram.build = "2G"
+ram.runtime = "512M"
 
 [install]
     [install.domain]
     type = "domain"
 
-    [install.path]
-    type = "path"
-    default = "/"
-
     [install.init_main_permission]
     type = "group"
     default = "visitors"
     help.en = "Must stay 'visitors': visitors of the websites protected by cap fetch challenges and redeem tokens anonymously. The admin dashboard and key-management API are protected separately by the YunoHost portal (granted to admins)."
+    help.fr = "Doit rester 'visitors' : les visiteurs des sites protégés par cap récupèrent les défis et valident les jetons de façon anonyme. Le tableau de bord et l'API de gestion des clés sont protégés séparément par le portail YunoHost (groupe admins)."
 
     [install.admin_key]
     ask.en = "cap admin key (dashboard + API master key)"
+    ask.fr = "Clé d'administration de cap (tableau de bord + clé maîtresse de l'API)"
     help.en = "At least 12 characters. This key replaces reCAPTCHA's secret on your backends only for key management; per-site secret keys are created inside the dashboard. It is stored in the app settings — to read it later: 'yunohost app setting cap admin_key'."
+    help.fr = "Au moins 12 caractères. Cette clé remplace le secret reCAPTCHA sur vos backends uniquement pour la gestion des clés ; les secrets par site sont créés dans le tableau de bord. Elle est stockée dans les paramètres de l'application — pour la relire plus tard : 'yunohost app setting cap admin_key'."
     type = "password"
 
 [resources]
     [resources.sources]
         [resources.sources.main]
-        # Monorepo tarball; in_subdir=1 keeps the standalone/ subdir that scripts/_common.sh moves into place (in_subdir=2 would flatten and clobber standalone/package.json).
-        url = "https://github.com/tiagozip/cap/archive/refs/tags/standalone@3.1.13.tar.gz"
-        sha256 = "01d792b195efa27f26a4c5b531a1c42dd0ee18450accda6101663ac0830ef91d"
+        url = "https://github.com/tiagozip/cap/archive/refs/tags/capd@4.3.0.tar.gz"
+        sha256 = "042ebd6826bcf679a1fca9ba9b725476946e09ea53905080ad8331b4c2b3c9c1"
         in_subdir = 1
 
         autoupdate.strategy = "latest_github_tag"
         autoupdate.upstream = "https://github.com/tiagozip/cap"
-        autoupdate.version_regex = '^standalone@(.*)$'
+        autoupdate.version_regex = '^capd@(.*)$'
 
         [resources.sources.bun]
-        # Pinned bun runtime (upstream Dockerfile uses oven/bun 1.4; plain Bun/Elysia JS, no compile step) — update URLs + sha256 + manifest version together.
         format = "zip"
         extract = true
         in_subdir = true
-        amd64.url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.3/bun-linux-x64.zip"
-        amd64.sha256 = "3e730528d89775f03f87f05c06787c4df4099d0a37f3f252e7b829cb23816e18"
-        arm64.url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.3/bun-linux-aarch64.zip"
-        arm64.sha256 = "efa9813da5ed72423bf847f916e8d2c47c0d776add972354026a75e10da9aa21"
+        amd64.url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64.zip"
+        amd64.sha256 = "a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e"
+        arm64.url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64.zip"
+        arm64.sha256 = "24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159"
 
         autoupdate.strategy = "latest_github_release"
         autoupdate.upstream = "https://github.com/oven-sh/bun"
@@ -90,23 +85,21 @@ ram.runtime = "384M"
     group = "__APP__:rwx"
 
     [resources.permissions]
-        # Public: visitors of sites embedding the widget must fetch/redeem challenges anonymously — never bounce them through the portal.
         main.url = "/"
         main.auth_header = false
 
-        # Portal-gated /server, /auth, /public; groups must stay non-capturing — ssowat keeps the longest match and captures would shorten it below main "/" and lose the gate.
-        admin.url = "re:^__DOMAIN__\\/(?:server(?:\\/.*)?|auth(?:\\/.*)?|public(?:\\/.*)?)$"
+        admin.url = "re:^__DOMAIN__\\/(?:server(?:\\/.*)?|auth(?:\\/.*)?|public(?:\\/.*)?|swagger(?:\\/.*)?)$"
         admin.protected = true
         admin.allowed = ["admins"]
-        # Regex URLs cannot render a portal tile; main's public tile opens the portal-gated dashboard anyway.
         admin.show_tile = false
         admin.auth_header = false
 
     [resources.ports]
-        # cap HTTP (nginx -> bun app) + private redis instance — both loopback-bound by the app itself, never firewall-allowed.
         main.default = 3853
         redis.default = 3854
 
+    [resources.nodejs]
+        version = "26"
+
     [resources.apt]
-        # redis-server: private per-app instance (own config/port/dump in $data_dir); unzip: bun asset.
         packages = ["redis-server", "unzip"]

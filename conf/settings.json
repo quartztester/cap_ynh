@@ -1,0 +1,10 @@
+{
+  "cap": "settings",
+  "settings": {
+    "headers": {
+      "ipHeader": "X-Real-IP",
+      "countryHeader": "",
+      "asnHeader": ""
+    }
+  }
+}

@@ -4,7 +4,6 @@
 # IMPORT GENERIC HELPERS
 #=================================================
 
-# Keep this path for calling _common.sh inside the execution's context of backup and restore scripts
 source ../settings/scripts/_common.sh
 source /usr/share/yunohost/helpers
 
@@ -22,15 +21,30 @@ ynh_backup "/etc/systemd/system/$app.service"
 ynh_backup "/etc/systemd/system/${app}-redis.service"
 
 #=================================================
-# DUMP THE PRIVATE REDIS INSTANCE
+# SNAPSHOT DUCKDB AND DUMP THE PRIVATE REDIS
 #=================================================
+
+do_not_backup_data=$(ynh_app_setting_get --key=do_not_backup_data)
+include_data=true
+if [ "${BACKUP_CORE_ONLY:-0}" -eq 1 ] || [ "${do_not_backup_data:-0}" -eq 1 ]; then
+    include_data=false
+fi
+
+app_stopped=false
+if [ "$include_data" = true ] && [ -f "$data_dir/events.duckdb" ]; then
+    ynh_print_info "Stopping cap to snapshot the DuckDB event store..."
+    ynh_systemctl --service="$app" --action=stop
+    app_stopped=true
+
+    rm -f ./events.duckdb.snapshot ./events.duckdb.snapshot.wal
+    cp -a "$data_dir/events.duckdb" ./events.duckdb.snapshot
+    if [ -f "$data_dir/events.duckdb.wal" ]; then
+        cp -a "$data_dir/events.duckdb.wal" ./events.duckdb.snapshot.wal
+    fi
+fi
 
 ynh_print_info "Requesting a redis snapshot (BGSAVE)..."
 
-# The authoritative state (site keys + hashed secrets, API keys, share
-# links, settings) lives in the private redis. Ask it to flush its RDB so
-# the dump we copy is current, then wait for BGSAVE to complete. The RDB
-# itself is inside $data_dir and already declared above.
 redis_password=$(ynh_app_setting_get --app="$app" --key=redis_password)
 if redis-cli -h 127.0.0.1 -p "$port_redis" -a "$redis_password" --no-auth-warning bgsave >/dev/null 2>&1; then
     for i in $(seq 1 60); do
@@ -40,6 +54,11 @@ if redis-cli -h 127.0.0.1 -p "$port_redis" -a "$redis_password" --no-auth-warnin
     done
 else
     ynh_print_warn "Could not reach the private redis for BGSAVE (not running?); backing up the last on-disk snapshot."
+fi
+
+if [ "$app_stopped" = true ]; then
+    ynh_systemctl --service="$app" --action=start
+    cap_wait_ready
 fi
 
 #=================================================

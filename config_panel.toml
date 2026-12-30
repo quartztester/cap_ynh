@@ -1,34 +1,17 @@
 version = "1.0"
 
 [main]
+name.en = "Administration"
+name.fr = "Administration"
 
     [main.admin]
-    name = "Administration"
+    name.en = "Administration"
+    name.fr = "Administration"
 
         [main.admin.admin_key]
-        ask = "Admin key (dashboard + key-management master key)"
-        type = "string"
-        help = "Changing this rotates the master key: you must update the key your backends use for /server/* calls, and re-login to the dashboard. At least 12 characters."
-        bind = "settings"
-
-    [main.assets]
-    name = "Client assets (widget / wasm)"
-
-        [main.assets.assets_server]
-        ask = "Self-host the widget.js / wasm asset mirror on this server?"
-        type = "select"
-        choices = ["false", "true"]
-        help = "false (default): embed the official CDN copies. true: cap caches the pinned widget/wasm files itself and serves them under /assets/ (public route)."
-        bind = "settings"
-
-        [main.assets.widget_version]
-        ask = "Pinned @cap.js/widget version"
-        type = "string"
-        help = "Only used when the asset mirror is enabled, and as the documented version to embed."
-        bind = "settings"
-
-        [main.assets.wasm_version]
-        ask = "Pinned @cap.js/wasm version"
-        type = "string"
-        help = "Only used when the asset mirror is enabled."
+        ask.en = "Admin key (dashboard + API master key)"
+        ask.fr = "Clé d'administration (tableau de bord + clé maîtresse de l'API)"
+        type = "password"
+        help.en = "Changing this rotates the master key: you must update the key your backends use for /server/* calls, and re-login to the dashboard. At least 12 characters. Widget files and analytics are configured in the dashboard (Instance settings)."
+        help.fr = "Changer cette clé fait tourner la clé maîtresse : vous devrez mettre à jour la clé utilisée par vos backends pour les appels /server/* et vous reconnecter au tableau de bord. Au moins 12 caractères. Les fichiers du widget et les statistiques se configurent dans le tableau de bord (Instance settings)."
         bind = "settings"
